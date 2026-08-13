@@ -1,66 +1,66 @@
 # dsh-cost
 
-DeepSeek Harness (DSH) 插件：在会话底部统计行（composer dock，即 token 统计所在行）实时显示当前对话的费用和 DeepSeek 账户余额。**币种跟随界面语言自动切换：中文界面显示人民币（¥），英文界面显示美元（$）。**
+> 简体中文说明：[README.zh.md](README.zh.md)
 
-DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost and DeepSeek account balance in the composer stats row. **Currency follows the UI locale: RMB (¥) in Chinese UI, USD ($) in English UI.**
+DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost and DeepSeek account balance in the composer stats row. **Currency follows the UI locale: RMB (¥) in the Chinese UI, USD ($) in the English UI.**
 
-## 功能 Features
+## Features
 
-- **对话花费**：按整段会话日志的累计 token 用量 × DeepSeek 官方定价实时估算；中文界面按人民币显示（`¥ 0.0123`），英文界面按美元显示（`$ 0.0018`），悬停显示输入/输出/缓存命中 token 明细与所用定价档位。
-- **账户余额**：调用 DeepSeek 官方 `GET /user/balance` 接口；账号为 USD 时中文界面自动按估算汇率折算成人民币，账号为 CNY 时英文界面自动折成美元；点击立即刷新，每 60 秒自动轮询。
-- **只支持 DeepSeek**：非 DeepSeek 模型时花费自动隐藏；未配置 API Key 时余额显示「余额 — / Balance —」。
-- 支持模型：`deepseek-v4-pro` / `deepseek-v4-flash` / `deepseek-chat` / `deepseek-reasoner`（其余 DeepSeek 模型按 v4-pro 档估算）。
+- **Conversation cost**: cumulative token usage over the whole session log × official DeepSeek pricing, shown as a live estimate — `¥ 0.0123` in the Chinese UI, `$ 0.0018` in the English UI. Hover for the input/output/cache-read token breakdown and the pricing tier.
+- **Account balance**: queries the official DeepSeek `GET /user/balance` endpoint. A USD account is converted to RMB in the Chinese UI; a CNY account is converted to USD in the English UI (estimated rate, noted in the tooltip). Click to refresh, auto-poll every 60 s.
+- **DeepSeek only**: the cost hides itself for non-DeepSeek models; without a configured API key the balance shows "余额 — / Balance —".
+- Supported models: `deepseek-v4-pro` / `deepseek-v4-flash` / `deepseek-chat` / `deepseek-reasoner` (other DeepSeek models are estimated with the v4-pro tier).
 
-## 安装 Install
+## Install
 
 ```sh
 npm install dsh-cost
 ```
 
-然后在部署的 `cordis.yml`（或 profile 的 `cordis.patch.yml`）中挂载：
+Then mount it in the deployment's `cordis.yml` (or a profile's `cordis.patch.yml`):
 
 ```yaml
 plugins:
   - name: 'dsh-cost'
 ```
 
-Web 客户端由 `dsh.client`（`platform: web`）自动组合，无需其他配置。
+The web client is composed automatically via the `dsh.client` declaration (`platform: web`); no further configuration is required.
 
-## 配置 Config
+## Config
 
-Host 半自动跟随 `llm-deepseek` 适配器的设置（`$DSH_HOME/settings.yaml`）：
+The Host half follows the `llm-deepseek` adapter settings (`$DSH_HOME/settings.yaml`):
 
-| 设置项 | 默认值 | 说明 |
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| `llm-deepseek.apiKeyEnv` | `DEEPSEEK_API_KEY` | API Key 的凭据引用（环境变量名），通过 `credentials` 服务解析（`$DSH_HOME/.credentials.yaml` / 环境变量 / `.env`） |
-| `llm-deepseek.baseURL` | `https://api.deepseek.com` | 余额接口所在地址 |
+| `llm-deepseek.apiKeyEnv` | `DEEPSEEK_API_KEY` | Credential reference (environment-variable name) for the API key, resolved through the credentials service (`$DSH_HOME/.credentials.yaml` / environment / `.env`) |
+| `llm-deepseek.baseURL` | `https://api.deepseek.com` | Base URL of the balance endpoint |
 
-未配置任何 API Key 时，余额显示「余额 —」，不影响费用显示。
+Without an API key the balance shows "余额 — / Balance —"; the cost display is unaffected.
 
-## 定价 Pricing（每百万 tokens / per 1M tokens）
+## Pricing (per 1M tokens)
 
-| 模型 Model | 输入·人民币 In·RMB | 输出·人民币 Out·RMB | 缓存命中·人民币 Hit·RMB | 输入·美元 In·USD | 输出·美元 Out·USD | 缓存命中·美元 Hit·USD |
+| Model | Input·RMB | Output·RMB | Cache read·RMB | Input·USD | Output·USD | Cache read·USD |
 | --- | --- | --- | --- | --- | --- | --- |
 | deepseek-v4-pro | ¥2.95 | ¥5.91 | ¥0.025 | $0.435 | $0.87 | $0.003625 |
 | deepseek-v4-flash | ¥0.95 | ¥1.90 | ¥0.019 | $0.14 | $0.28 | $0.0028 |
 | deepseek-chat | ¥2 | ¥3 | ¥0.2 | $0.28 | $0.42 | $0.07 |
 | deepseek-reasoner | ¥4 | ¥16 | ¥1 | $0.55 | $2.19 | $0.14 |
 
-- 缓存写入按输入价计费（DeepSeek 无单独写入费）。
-- 人民币为官方人民币价；美元为官方美元价（v4 系列与部署自带 pi-ai 数据一致）。
-- 余额折算用估算汇率 1 USD ≈ ¥6.79（2026-08 中间价 6.7888）；官方调价或汇率变动时，改 `lib/client.js` 的 `PRICING` 表与 `lib/index.js` 的 `USD_CNY` 即可。
+- Cache writes are billed at the input price (DeepSeek has no separate write fee).
+- RMB column: official RMB pricing. USD column: official USD pricing (the v4 tiers match the deployment's bundled pi-ai data).
+- Balance conversion uses the estimated rate 1 USD ≈ ¥6.79 (2026-08 central parity 6.7888). To follow official price or rate changes, edit the `PRICING` table in `lib/client.js` and `USD_CNY` in `lib/index.js`.
 
-## 隐私与安全 Privacy
+## Privacy
 
-- API Key 只通过凭据服务解析、只用于给 `api.deepseek.com` 发 Bearer 请求；**不写入日志、不进入命令行、不返回浏览器**。
-- 余额接口挂在本部署 Web 服务器的同源路径 `/api/plugins/dsh-cost/balance`，只返回余额数字（无密钥），`Cache-Control: no-store`。
-- 余额查询在 Host 进程内完成（原生 `fetch`），不经过沙箱子进程。
+- The API key is resolved through the credentials service and used only to send the Bearer request to `api.deepseek.com` — it is never logged, never placed on a command line, and never returned to the browser.
+- The balance route lives on the harness web server's same-origin path `/api/plugins/dsh-cost/balance`; responses carry balance numbers only (no key) with `Cache-Control: no-store`.
+- The balance request runs inside the Host process (native `fetch`), not through a sandboxed subprocess.
 
-## 限制 Limitations
+## Limitations
 
-- 只支持 DeepSeek 系模型与 DeepSeek 官方余额接口。
-- 余额折算用写死的估算汇率，非实时汇率。
-- 花费为按官方定价的**估算**（token 数来自 Harness 的 `tokenUsage` 投影，不包含优惠、税费等）。
+- DeepSeek models and the official DeepSeek balance endpoint only.
+- Balance conversion uses a hard-coded estimated rate, not a live rate.
+- The cost is an estimate based on official pricing (token counts come from the Harness `tokenUsage` projection; discounts and taxes are not included).
 
 ## License
 

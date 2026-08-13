@@ -1,6 +1,6 @@
 {
   "name": "dsh-cost",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DeepSeek Harness (DSH) plugin: live conversation cost and DeepSeek account balance in the composer stats row — RMB in Chinese UI, USD in English UI",
   "type": "module",
   "main": "lib/index.js",

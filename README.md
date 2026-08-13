@@ -37,17 +37,17 @@ The Host half follows the `llm-deepseek` adapter settings (`$DSH_HOME/settings.y
 
 Without an API key the balance shows "余额 — / Balance —"; the cost display is unaffected.
 
-## Pricing (per 1M tokens)
+## Pricing (USD, per 1M tokens)
 
-| Model | Input·RMB | Output·RMB | Cache read·RMB | Input·USD | Output·USD | Cache read·USD |
-| --- | --- | --- | --- | --- | --- | --- |
-| deepseek-v4-pro | ¥2.95 | ¥5.91 | ¥0.025 | $0.435 | $0.87 | $0.003625 |
-| deepseek-v4-flash | ¥0.95 | ¥1.90 | ¥0.019 | $0.14 | $0.28 | $0.0028 |
-| deepseek-chat | ¥2 | ¥3 | ¥0.2 | $0.28 | $0.42 | $0.07 |
-| deepseek-reasoner | ¥4 | ¥16 | ¥1 | $0.55 | $2.19 | $0.14 |
+| Model | Input | Output | Cache read |
+| --- | --- | --- | --- |
+| deepseek-v4-pro | $0.435 | $0.87 | $0.003625 |
+| deepseek-v4-flash | $0.14 | $0.28 | $0.0028 |
+| deepseek-chat | $0.28 | $0.42 | $0.07 |
+| deepseek-reasoner | $0.55 | $2.19 | $0.14 |
 
 - Cache writes are billed at the input price (DeepSeek has no separate write fee).
-- RMB column: official RMB pricing. USD column: official USD pricing (the v4 tiers match the deployment's bundled pi-ai data).
+- Official DeepSeek USD pricing (the v4 tiers match the deployment's bundled pi-ai data). In the Chinese UI the same tiers are displayed in RMB.
 - Balance conversion uses the estimated rate 1 USD ≈ ¥6.79 (2026-08 central parity 6.7888). To follow official price or rate changes, edit the `PRICING` table in `lib/client.js` and `USD_CNY` in `lib/index.js`.
 
 ## Privacy

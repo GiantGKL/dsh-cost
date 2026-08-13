@@ -1,6 +1,6 @@
 # dsh-cost
 
-> English version: [README.md](README.md)
+> [English](README.md)
 
 DeepSeek Harness（DSH）插件：在会话底部统计行（composer dock，即 token 统计所在行）实时显示当前对话的费用和 DeepSeek 账户余额。**币种跟随界面语言自动切换：中文界面显示人民币（¥），英文界面显示美元（$）。**
 

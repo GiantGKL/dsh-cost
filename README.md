@@ -1,6 +1,6 @@
 # dsh-cost
 
-> 简体中文说明：[README.zh.md](README.zh.md)
+> [中文](README.zh.md)
 
 DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost and DeepSeek account balance in the composer stats row. **Currency follows the UI locale: RMB (¥) in the Chinese UI, USD ($) in the English UI.**
 

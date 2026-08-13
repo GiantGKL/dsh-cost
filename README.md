@@ -4,8 +4,6 @@ DeepSeek Harness (DSH) 插件：在会话底部统计行（composer dock，即 t
 
 DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost (RMB) and DeepSeek account balance (RMB) in the composer stats row.
 
-![placeholder](https://img.shields.io/badge/dsh-plugin-web-blue)
-
 ## 功能 Features
 
 - **对话花费**：按整段会话日志的累计 token 用量 × DeepSeek 官方定价，实时折算为人民币（`¥ 0.0123`），悬停显示输入/输出/缓存命中 token 明细与所用定价档位。

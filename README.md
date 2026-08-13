@@ -1,14 +1,14 @@
 # dsh-cost
 
-DeepSeek Harness (DSH) 插件：在会话底部统计行（composer dock，即 token 统计所在行）实时显示当前对话的**费用（人民币）**和 DeepSeek 账户**余额（人民币）**。
+DeepSeek Harness (DSH) 插件：在会话底部统计行（composer dock，即 token 统计所在行）实时显示当前对话的费用和 DeepSeek 账户余额。**币种跟随界面语言自动切换：中文界面显示人民币（¥），英文界面显示美元（$）。**
 
-DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost (RMB) and DeepSeek account balance (RMB) in the composer stats row.
+DSH plugin for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): live conversation cost and DeepSeek account balance in the composer stats row. **Currency follows the UI locale: RMB (¥) in Chinese UI, USD ($) in English UI.**
 
 ## 功能 Features
 
-- **对话花费**：按整段会话日志的累计 token 用量 × DeepSeek 官方定价，实时折算为人民币（`¥ 0.0123`），悬停显示输入/输出/缓存命中 token 明细与所用定价档位。
-- **账户余额**：调用 DeepSeek 官方 `GET /user/balance` 接口，显示人民币余额；USD 账户按估算汇率折算（悬停注明）；点击立即刷新，每 60 秒自动轮询。
-- **只支持 DeepSeek**：非 DeepSeek 模型时花费自动隐藏；未配置 API Key 时余额显示「余额 —」。
+- **对话花费**：按整段会话日志的累计 token 用量 × DeepSeek 官方定价实时估算；中文界面按人民币显示（`¥ 0.0123`），英文界面按美元显示（`$ 0.0018`），悬停显示输入/输出/缓存命中 token 明细与所用定价档位。
+- **账户余额**：调用 DeepSeek 官方 `GET /user/balance` 接口；账号为 USD 时中文界面自动按估算汇率折算成人民币，账号为 CNY 时英文界面自动折成美元；点击立即刷新，每 60 秒自动轮询。
+- **只支持 DeepSeek**：非 DeepSeek 模型时花费自动隐藏；未配置 API Key 时余额显示「余额 — / Balance —」。
 - 支持模型：`deepseek-v4-pro` / `deepseek-v4-flash` / `deepseek-chat` / `deepseek-reasoner`（其余 DeepSeek 模型按 v4-pro 档估算）。
 
 ## 安装 Install
@@ -37,18 +37,18 @@ Host 半自动跟随 `llm-deepseek` 适配器的设置（`$DSH_HOME/settings.yam
 
 未配置任何 API Key 时，余额显示「余额 —」，不影响费用显示。
 
-## 定价 Pricing（人民币 / 百万 tokens）
+## 定价 Pricing（每百万 tokens / per 1M tokens）
 
-| 模型 | 输入（缓存未命中） | 输出 | 输入（缓存命中） |
-| --- | --- | --- | --- |
-| deepseek-v4-pro | ¥2.95 | ¥5.91 | ¥0.025 |
-| deepseek-v4-flash | ¥0.95 | ¥1.90 | ¥0.019 |
-| deepseek-chat | ¥2 | ¥3 | ¥0.2 |
-| deepseek-reasoner | ¥4 | ¥16 | ¥1 |
+| 模型 Model | 输入·人民币 In·RMB | 输出·人民币 Out·RMB | 缓存命中·人民币 Hit·RMB | 输入·美元 In·USD | 输出·美元 Out·USD | 缓存命中·美元 Hit·USD |
+| --- | --- | --- | --- | --- | --- | --- |
+| deepseek-v4-pro | ¥2.95 | ¥5.91 | ¥0.025 | $0.435 | $0.87 | $0.003625 |
+| deepseek-v4-flash | ¥0.95 | ¥1.90 | ¥0.019 | $0.14 | $0.28 | $0.0028 |
+| deepseek-chat | ¥2 | ¥3 | ¥0.2 | $0.28 | $0.42 | $0.07 |
+| deepseek-reasoner | ¥4 | ¥16 | ¥1 | $0.55 | $2.19 | $0.14 |
 
 - 缓存写入按输入价计费（DeepSeek 无单独写入费）。
-- v4 系列由官方美元价 × 6.79 估算汇率换算（2026-08 中间价 6.7888）；余额的 USD→CNY 折算使用同一汇率。
-- 官方调价或汇率变动时，改 `lib/client.js` 的 `PRICING` 表与 `lib/index.js` 的 `USD_CNY` 即可。
+- 人民币为官方人民币价；美元为官方美元价（v4 系列与部署自带 pi-ai 数据一致）。
+- 余额折算用估算汇率 1 USD ≈ ¥6.79（2026-08 中间价 6.7888）；官方调价或汇率变动时，改 `lib/client.js` 的 `PRICING` 表与 `lib/index.js` 的 `USD_CNY` 即可。
 
 ## 隐私与安全 Privacy
 
@@ -59,7 +59,7 @@ Host 半自动跟随 `llm-deepseek` 适配器的设置（`$DSH_HOME/settings.yam
 ## 限制 Limitations
 
 - 只支持 DeepSeek 系模型与 DeepSeek 官方余额接口。
-- 汇率为写死的估算值，非实时汇率。
+- 余额折算用写死的估算汇率，非实时汇率。
 - 花费为按官方定价的**估算**（token 数来自 Harness 的 `tokenUsage` 投影，不包含优惠、税费等）。
 
 ## License
